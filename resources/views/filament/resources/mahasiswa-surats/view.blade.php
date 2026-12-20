@@ -42,7 +42,7 @@
         <div class="col-span-1 md:col-span-2 space-y-6">
 
 
-            {{-- HASIL AKHIR: SURAT BALASAN RESMI ATAU DOKUMEN PENGESAHAN --}}
+            {{-- HASIL AKHIR: SURAT BALASAN ATAU DOKUMEN PENGESAHAN --}}
             @php
             $terbitan = $this->record->terbitans->sortByDesc('created_at')->first();
             $terbitanMedia = $terbitan?->getFirstMedia('dokumen-final') ?? $terbitan?->getFirstMedia('lampiran-surat');
@@ -66,9 +66,9 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Surat Balasan Resmi Telah Diterbitkan</h4>
+                            <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Surat Balasan Telah Diterbitkan</h4>
                             <span class="inline-flex items-center text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700">
-                                Output Resmi
+                                Output
                             </span>
                         </div>
                         <p class="text-xs text-emerald-800 dark:text-emerald-300 mt-1">
@@ -111,9 +111,9 @@
                         <x-filament::icon icon="heroicon-o-arrow-path" class="w-6 h-6 animate-spin" />
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-blue-900 dark:text-blue-200">Surat Balasan Resmi Sedang Disiapkan</h4>
+                        <h4 class="text-sm font-bold text-blue-900 dark:text-blue-200">Surat Balasan Sedang Disiapkan</h4>
                         <p class="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                            Permohonan Anda telah disetujui. {{ $terbitanUnit }} sedang menyiapkan dokumen balasan/keputusan resmi.
+                            Permohonan Anda telah disetujui. {{ $terbitanUnit }} sedang menyiapkan dokumen balasan/keputusan terbitan.
                         </p>
                     </div>
                 </div>
