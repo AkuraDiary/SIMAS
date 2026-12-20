@@ -84,11 +84,12 @@ class SuratExportService
     protected function generateSuratPdf(Surat $surat, string $dir): void
     {
         // Jika belum memiliki file dokumen-final resmi, generate sekarang
-        $dokumenFinal = $surat->getFirstMedia('dokumen-final');
-        if (!$dokumenFinal || !file_exists($dokumenFinal->getPath())) {
+        // rn it's render every time export is called, uncomment to use cached document
+        // $dokumenFinal = $surat->getFirstMedia('dokumen-final');
+        // if (!$dokumenFinal || !file_exists($dokumenFinal->getPath())) {
             $this->generateAndAttachDokumenFinal($surat);
             $dokumenFinal = $surat->fresh()->getFirstMedia('dokumen-final');
-        }
+        // }
 
         if ($dokumenFinal && file_exists($dokumenFinal->getPath())) {
             copy($dokumenFinal->getPath(), $dir . '/01_Surat_Utama.pdf');
