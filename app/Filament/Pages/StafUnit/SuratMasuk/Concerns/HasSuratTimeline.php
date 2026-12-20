@@ -105,11 +105,17 @@ trait HasSuratTimeline
 
         // 2. Riwayat Persetujuan (Includes DISETUJUI, DITOLAK, DIKEMBALIKAN, DITERUSKAN)
         foreach ($this->surat->riwayats as $riwayat) {
+
+
             $isPenomoran = str_contains($riwayat->catatan ?? '', 'Nomor surat ditetapkan');
+            $targetKembali = (!$this->surat->unit_pengirim_id && ($riwayat->parent_id === null || $riwayat->unit_asal_id === $riwayat->unit_tujuan_id))
+                ? ($this->surat->pengirim_nim ? 'Mahasiswa' : 'Pemohon')
+                : ($riwayat->unitAsal?->nama_unit ?? '-');
+
             $title = match ($riwayat->status) {
                 'DISETUJUI' => ($this->surat->tipe_surat === 'INTERNAL' ? 'Telah Ditanggapi oleh: ' : 'Disetujui oleh: ') . ($riwayat->unitTujuan?->nama_unit ?? '-'),
                 'DITERUSKAN' => 'Diteruskan ke: ' . ($riwayat->unitTujuan?->nama_unit ?? '-'),
-                'DIKEMBALIKAN' => 'Dikembalikan ke ' . ($riwayat->unitTujuan?->nama_unit ?? '-'),
+                'DIKEMBALIKAN' => 'Dikembalikan ke ' . $targetKembali,
                 'MENUNGGU' => 'Menunggu tindakan oleh ' . ($riwayat->unitTujuan?->nama_unit ?? '-'),
                 'DITOLAK' => 'Ditolak permanen oleh: ' . ($riwayat->unitAsal?->nama_unit ?? '-'),
                 'DIPERBARUI'   => $isPenomoran ? 'Penetapan Nomor Surat' : 'Dokumen Diperbarui oleh Pemohon',
