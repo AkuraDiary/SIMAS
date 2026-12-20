@@ -55,7 +55,7 @@ class SuratExportService
      */
     public function generateAndAttachDokumenFinal(Surat $surat, ?string $nomor = null): void
     {
-                $renderedHtml = ($surat->template_id && $surat->template)
+        $renderedHtml = ($surat->template_id && $surat->template)
             ? app(\App\Services\PlaceholderService::class)->renderHtml($surat->template, $surat->content ?? [], $surat, true)
             : app(\App\Services\PlaceholderService::class)->renderScratchHtml($surat, true);
 
@@ -84,11 +84,12 @@ class SuratExportService
     protected function generateSuratPdf(Surat $surat, string $dir): void
     {
         // Jika belum memiliki file dokumen-final resmi, generate sekarang
-        $dokumenFinal = $surat->getFirstMedia('dokumen-final');
-        if (!$dokumenFinal || !file_exists($dokumenFinal->getPath())) {
+        // rn it's render every time export is called, uncomment to use cached document
+        // $dokumenFinal = $surat->getFirstMedia('dokumen-final');
+        // if (!$dokumenFinal || !file_exists($dokumenFinal->getPath())) {
             $this->generateAndAttachDokumenFinal($surat);
             $dokumenFinal = $surat->fresh()->getFirstMedia('dokumen-final');
-        }
+        // }
 
         if ($dokumenFinal && file_exists($dokumenFinal->getPath())) {
             copy($dokumenFinal->getPath(), $dir . '/01_Surat_Utama.pdf');
@@ -190,6 +191,8 @@ class SuratExportService
         $perihal = $state['perihal'] ?? '-';
         $renderedHtml = '';
 
+        $template = null;
+
         if ($isScratch) {
             $unitId = $state['unit_tujuan'] ?? null;
             if ($unitId) {
@@ -203,7 +206,7 @@ class SuratExportService
                 $perihal = $state['perihal'] ?? ('Pengajuan ' . ($template?->nama_template ?? ''));
                 $tujuan = $template?->entryPointUnit?->nama_unit ?? 'Sesuai Template';
 
-                                $renderedHtml = app(\App\Services\PlaceholderService::class)->renderHtml($template, $state['content'] ?? [], null, true);
+                $renderedHtml = app(\App\Services\PlaceholderService::class)->renderHtml($template, $state['content'] ?? [], null, true);
             }
         }
 
@@ -214,6 +217,9 @@ class SuratExportService
             'perihal' => $perihal,
             'tanggal_kirim' => now(),
         ]);
+        if ($template) {
+            $mockSurat->setRelation('template', $template);
+        }
         $mockSurat->setRelation('unitPengirim', new \App\Models\UnitKerja(['nama_unit' => $tujuan]));
         $mockSurat->setRelation('pembuat', new \App\Models\User(['nama_lengkap' => $pengirim]));
 

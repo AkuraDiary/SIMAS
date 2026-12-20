@@ -38,7 +38,7 @@ class FormatNomorSuratForm
                         'ALL' => 'Semua Tipe Surat',
                         'INTERNAL' => 'Surat Internal',
                         'PENGAJUAN' => 'Surat Pengajuan',
-                        'TERBITAN' => 'Surat Terbitan Resmi',
+                        'TERBITAN' => 'Surat Terbitan',
                         'EKSTERNAL' => 'Surat Eksternal',
                     ])
                     ->default('ALL')

@@ -804,7 +804,7 @@ class SuratForm
                                                             ");
                                                         }
                                                         \Filament\Notifications\Notification::make()
-                                                            ->title('Header & Kepada Yth Diperbarui')
+                                                            ->title('Tampilan Surat Diperbarui')
                                                             ->body('Kepala surat dan daftar penerima telah diselaraskan dengan data form.')
                                                             ->success()
                                                             ->send();

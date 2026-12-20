@@ -105,14 +105,21 @@ trait HasSuratTimeline
 
         // 2. Riwayat Persetujuan (Includes DISETUJUI, DITOLAK, DIKEMBALIKAN, DITERUSKAN)
         foreach ($this->surat->riwayats as $riwayat) {
+
+
             $isPenomoran = str_contains($riwayat->catatan ?? '', 'Nomor surat ditetapkan');
+            $targetKembali = (!$this->surat->unit_pengirim_id && ($riwayat->parent_id === null || $riwayat->unit_asal_id === $riwayat->unit_tujuan_id))
+                ? ($this->surat->pengirim_nim ? 'Mahasiswa' : 'Pemohon')
+                : ($riwayat->unitAsal?->nama_unit ?? '-');
+
             $title = match ($riwayat->status) {
                 'DISETUJUI' => ($this->surat->tipe_surat === 'INTERNAL' ? 'Telah Ditanggapi oleh: ' : 'Disetujui oleh: ') . ($riwayat->unitTujuan?->nama_unit ?? '-'),
                 'DITERUSKAN' => 'Diteruskan ke: ' . ($riwayat->unitTujuan?->nama_unit ?? '-'),
-                'DIKEMBALIKAN' => 'Dikembalikan ke ' . ($riwayat->unitTujuan?->nama_unit ?? '-'),
+                'DIKEMBALIKAN' => 'Dikembalikan ke ' . $targetKembali,
                 'MENUNGGU' => 'Menunggu tindakan oleh ' . ($riwayat->unitTujuan?->nama_unit ?? '-'),
                 'DITOLAK' => 'Ditolak permanen oleh: ' . ($riwayat->unitAsal?->nama_unit ?? '-'),
                 'DIPERBARUI'   => $isPenomoran ? 'Penetapan Nomor Surat' : 'Dokumen Diperbarui oleh Pemohon',
+                'REVISI' => 'Menunggu Revisi oleh ' . $targetKembali,
                 default => $riwayat->status,
             };
 
@@ -166,14 +173,26 @@ trait HasSuratTimeline
 
             $timeline[] = [
                 'title' => $targetLabel,
-                'instruksi' => $disposisi->formatted_instruksi ?? (is_array($disposisi->jenis_instruksi) ? implode(', ', $disposisi->jenis_instruksi) : $disposisi->jenis_instruksi),
+                'instruksi' => Auth::check()
+                    ? ($disposisi->formatted_instruksi ?? (is_array($disposisi->jenis_instruksi) ? implode(', ', $disposisi->jenis_instruksi) : $disposisi->jenis_instruksi))
+                    : null,
                 'actor' => $disposisi->pembuat?->nama_lengkap ?? 'Sistem',
                 'unit' => $disposisi->pembuat?->getActiveJabatan()?->unitKerja?->nama_unit ?? $disposisi->pembuat?->unitKerja?->nama_unit ?? '',
-                'catatan' => $disposisi->catatan,
+                'catatan' => Auth::check() ? $disposisi->catatan : null,
                 'date' => $disposisi->tanggal_disposisi ?? $disposisi->created_at,
                 'color' => 'bg-blue-500 ring-blue-100 dark:ring-blue-900',
                 'icon' => 'heroicon-m-paper-airplane',
             ];
+            // $timeline[] = [
+            //     'title' => $targetLabel,
+            //     'instruksi' => $disposisi->formatted_instruksi ?? (is_array($disposisi->jenis_instruksi) ? implode(', ', $disposisi->jenis_instruksi) : $disposisi->jenis_instruksi),
+            //     'actor' => $disposisi->pembuat?->nama_lengkap ?? 'Sistem',
+            //     'unit' => $disposisi->pembuat?->getActiveJabatan()?->unitKerja?->nama_unit ?? $disposisi->pembuat?->unitKerja?->nama_unit ?? '',
+            //     'catatan' => $disposisi->catatan,
+            //     'date' => $disposisi->tanggal_disposisi ?? $disposisi->created_at,
+            //     'color' => 'bg-blue-500 ring-blue-100 dark:ring-blue-900',
+            //     'icon' => 'heroicon-m-paper-airplane',
+            // ];
         }
 
         // 4. Komentar (Hanya tampil bagi staf internal yang login)

@@ -62,8 +62,17 @@ class UserMahasiswaImporter extends Importer
         // if (UserMahasiswa::where('nim', $this->data['nim'])->exists()) {
         //     return; // skip — NIM already exists
         // }
-        $prodiId = UnitKerja::where('nama_unit', $this->data['prodi'] ?? null)->value('id');
-        $fakultasId = UnitKerja::where('nama_unit', $this->data['fakultas'] ?? null)->value('id');
+        
+        // $prodiId = UnitKerja::where('nama_unit', $this->data['prodi'] ?? null)->value('id');
+        // $fakultasId = UnitKerja::where('nama_unit', $this->data['fakultas'] ?? null)->value('id');
+
+        $prodiId = UnitKerja::where('nama_unit', $this->data['prodi'] ?? null)
+            ->whereHas('jenisUnit', fn($q) => $q->where('nama_jenis', 'Prodi'))
+            ->value('id');
+        $fakultasId = UnitKerja::where('nama_unit', $this->data['fakultas'] ?? null)
+            ->whereHas('jenisUnit', fn($q) => $q->where('nama_jenis', 'Fakultas'))
+            ->value('id');
+
 
         app(UserProvisioningService::class)->createOrUpdateMahasiswaFromImport([
             ...$this->data,

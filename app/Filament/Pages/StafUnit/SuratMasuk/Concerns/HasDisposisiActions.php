@@ -123,6 +123,7 @@ trait HasDisposisiActions
                             'segera' => 'Segera',
                             'sangat segera' => 'Sangat Segera',
                         ])
+                        ->default('biasa')
                         ->required(),
 
                     Textarea::make('catatan')

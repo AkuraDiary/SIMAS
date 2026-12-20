@@ -43,6 +43,8 @@ class UserPegawai extends Model
                     $user->saveQuietly();
                     $user->delete();
                 }
+
+                // $pegawai->jabatans()->delete(); // also delete jabatans
             }
         });
 
@@ -68,6 +70,13 @@ class UserPegawai extends Model
                 $user->email = $cleanEmail;
                 $user->saveQuietly();
                 $user->restore();
+
+                //  restores all soft-deleted jabatans records belonging to $pegawai, but only when both their linked unitKerja and jabatan records still exist (and are not soft-deleted).
+            // $pegawai->jabatans()
+            //     ->onlyTrashed()
+            //     ->whereHas('unitKerja')
+            //     ->whereHas('jabatan')
+            //     ->restore();
             }
 
             $pegawai->nip = $cleanNip;

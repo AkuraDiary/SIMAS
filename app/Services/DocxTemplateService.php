@@ -327,6 +327,7 @@ class DocxTemplateService
         // Fallback: Convert HTML ke DOCX
         $phpWord = new PhpWord();
         $section = $phpWord->addSection();
+        $this->attachLayoutAssets($section, $template);
         $html = $template->content_html ?? '<p>Template kosong</p>';
 
         Html::addHtml($section, $html, false, false);
@@ -492,6 +493,7 @@ class DocxTemplateService
             // Skenario B.2: Template berasal dari TinyEditor (HTML)
             $phpWord = new PhpWord();
             $section = $phpWord->addSection();
+            $this->attachLayoutAssets($section, $template);
 
             $renderedHtml = app(\App\Services\PlaceholderService::class)->renderHtml($template, $data, $surat);
             Html::addHtml($section, $renderedHtml, false, false);
@@ -507,6 +509,42 @@ class DocxTemplateService
                 if (file_exists($tf)) {
                     @unlink($tf);
                 }
+            }
+        }
+    }
+
+    /**
+     * Lampirkan aset Kop, Footer, dan Background template ke section PhpWord.
+     */
+    protected function attachLayoutAssets($section, Template $template): void
+    {
+        $header = null;
+        if ($kop = $template->getFirstMedia('kop_surat')) {
+            if (file_exists($kop->getPath())) {
+                $header = $template->kop_posisi === 'SEMUA_HALAMAN'
+                    ? $section->addHeader()
+                    : $section->addHeader(\PhpOffice\PhpWord\Element\Header::FIRST);
+                $header->addImage($kop->getPath(), [
+                    'width' => 450,
+                    'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER,
+                ]);
+            }
+        }
+
+        if ($footer = $template->getFirstMedia('footer_surat')) {
+            if (file_exists($footer->getPath())) {
+                $ftr = $section->addFooter();
+                $ftr->addImage($footer->getPath(), [
+                    'width' => 450,
+                    'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER,
+                ]);
+            }
+        }
+
+        if ($bg = $template->getFirstMedia('background_surat')) {
+            if (file_exists($bg->getPath())) {
+                $bgHeader = $header ?? $section->addHeader();
+                $bgHeader->addWatermark($bg->getPath(), ['width' => 595, 'height' => 842]);
             }
         }
     }
