@@ -166,14 +166,26 @@ trait HasSuratTimeline
 
             $timeline[] = [
                 'title' => $targetLabel,
-                'instruksi' => $disposisi->formatted_instruksi ?? (is_array($disposisi->jenis_instruksi) ? implode(', ', $disposisi->jenis_instruksi) : $disposisi->jenis_instruksi),
+                'instruksi' => Auth::check()
+                    ? ($disposisi->formatted_instruksi ?? (is_array($disposisi->jenis_instruksi) ? implode(', ', $disposisi->jenis_instruksi) : $disposisi->jenis_instruksi))
+                    : null,
                 'actor' => $disposisi->pembuat?->nama_lengkap ?? 'Sistem',
                 'unit' => $disposisi->pembuat?->getActiveJabatan()?->unitKerja?->nama_unit ?? $disposisi->pembuat?->unitKerja?->nama_unit ?? '',
-                'catatan' => $disposisi->catatan,
+                'catatan' => Auth::check() ? $disposisi->catatan : null,
                 'date' => $disposisi->tanggal_disposisi ?? $disposisi->created_at,
                 'color' => 'bg-blue-500 ring-blue-100 dark:ring-blue-900',
                 'icon' => 'heroicon-m-paper-airplane',
             ];
+            // $timeline[] = [
+            //     'title' => $targetLabel,
+            //     'instruksi' => $disposisi->formatted_instruksi ?? (is_array($disposisi->jenis_instruksi) ? implode(', ', $disposisi->jenis_instruksi) : $disposisi->jenis_instruksi),
+            //     'actor' => $disposisi->pembuat?->nama_lengkap ?? 'Sistem',
+            //     'unit' => $disposisi->pembuat?->getActiveJabatan()?->unitKerja?->nama_unit ?? $disposisi->pembuat?->unitKerja?->nama_unit ?? '',
+            //     'catatan' => $disposisi->catatan,
+            //     'date' => $disposisi->tanggal_disposisi ?? $disposisi->created_at,
+            //     'color' => 'bg-blue-500 ring-blue-100 dark:ring-blue-900',
+            //     'icon' => 'heroicon-m-paper-airplane',
+            // ];
         }
 
         // 4. Komentar (Hanya tampil bagi staf internal yang login)
