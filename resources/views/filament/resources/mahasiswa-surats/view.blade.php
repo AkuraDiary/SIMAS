@@ -48,11 +48,13 @@
             $terbitanMedia = $terbitan?->getFirstMedia('dokumen-final') ?? $terbitan?->getFirstMedia('lampiran-surat');
             $terbitanNomor = $terbitan?->nomorSuratLogs->last()?->nomor_lengkap ?? $terbitan?->nomor_surat;
             $terbitanUnit = $terbitan?->unitPengirim?->nama_unit ?? 'Unit Terkait';
-            $isTerbitanSelesai = $terbitan && (in_array(strtoupper($terbitan->status_surat), ['SELESAI', 'TERBIT']) || $terbitanMedia !== null);
+
+
+            $isTerbitanSelesai = $terbitan && in_array(strtoupper($terbitan->status_surat), ['SELESAI', 'TERBIT']);
 
             $pengajuanMedia = $this->record->getFirstMedia('dokumen-final');
             $pengajuanNomor = $this->record->nomorSuratLogs->last()?->nomor_lengkap ?? $this->record->nomor_surat;
-            $isPengajuanSelesai = in_array(strtoupper($this->record->status_surat), ['SELESAI', 'TERBIT']) || $pengajuanMedia !== null;
+            $isPengajuanSelesai = in_array(strtoupper($this->record->status_surat), ['SELESAI', 'TERBIT']);
             @endphp
 
             {{-- KASUS 1: SURAT BALASAN RESMI TELAH TERBIT --}}
