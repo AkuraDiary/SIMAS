@@ -116,8 +116,9 @@ trait HasApprovalActions
     }
 
     public function isMyStepPending(): bool
-    {   $unitId = Auth::user()?->unit_kerja_id;
-        if (!$unitId || !in_array($this->surat->status_surat, ['DIPROSES', 'TERKIRIM'], true)) {
+    {
+        $unitId = Auth::user()?->unit_kerja_id;
+        if (!$unitId || !in_array($this->surat->status_surat, ['DIPROSES', 'TERKIRIM', 'REVISI'], true)) {
             return false;
         }
         // HANYA aktif jika surat bertipe persetujuan atau memiliki alur approval (approval_path)
@@ -127,8 +128,9 @@ trait HasApprovalActions
             return false;
         }
         return $this->surat->riwayats
-            ->where('status', 'MENUNGGU')
+            ->whereIn('status', ['MENUNGGU', 'REVISI'])
             ->where('unit_tujuan_id', $unitId)
+            ->whereNull('actioned_at')
             ->isNotEmpty();
     }
 
