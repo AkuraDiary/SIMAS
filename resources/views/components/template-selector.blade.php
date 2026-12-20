@@ -22,10 +22,13 @@
     </div>
 
     @php
-    $allowedAkses = ['PUBLIK'];
-    if (auth()->check() && auth()->user()->tipe_entitas === 'MAHASISWA') {
-    $allowedAkses[] = 'MAHASISWA';
-    }
+    $allowedAkses = (auth()->check() && auth()->user()->tipe_entitas === 'MAHASISWA')
+    ? ['MAHASISWA']
+    : ['PUBLIK'];
+    //$allowedAkses = ['PUBLIK'];
+    //if (auth()->check() && auth()->user()->tipe_entitas === 'MAHASISWA') {
+    //$allowedAkses[] = 'MAHASISWA';
+    //}
 
     $templates = \App\Models\Template::with('kategori')
     ->where('is_active', true)
