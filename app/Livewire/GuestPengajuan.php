@@ -386,8 +386,28 @@ class GuestPengajuan extends Component implements HasForms
                                         if ($templateId) {
                                             $template = \App\Models\Template::find($templateId);
                                             $service = app(\App\Services\PlaceholderService::class);
-                                            $renderedHtml = $service->renderHtml($template, $get('content') ?? []);
+
+                                            $lampiranFiles = $get('lampiran');
+                                            $lampiranCount = is_array($lampiranFiles) ? count(array_filter($lampiranFiles)) : (!empty($lampiranFiles) ? 1 : 0);
+
+                                            $targetUnitId = $get('unit_tujuan')
+                                                ?: $template?->entry_point_unit_id
+                                                ?: \App\Models\UnitKerja::whereNull('parent_id')->where('is_active', true)->value('id');
+
+                                            $previewData = array_merge($get('content') ?? [], [
+                                                'perihal' => $get('perihal'),
+                                                'lampiran' => $lampiranCount > 0 ? "{$lampiranCount} Berkas" : '-',
+                                                'unit_tujuan_ids' => $targetUnitId ? [(int) $targetUnitId] : [],
+                                            ]);
+
+                                            $renderedHtml = $service->renderHtml($template, $previewData);
                                         }
+                                        // $templateId = $get('template_id');
+                                        // if ($templateId) {
+                                        //     $template = \App\Models\Template::find($templateId);
+                                        //     $service = app(\App\Services\PlaceholderService::class);
+                                        //     $renderedHtml = $service->renderHtml($template, $get('content') ?? []);
+                                        // }
                                     }
 
                                     return view('components.pengajuan-summary', [
@@ -463,6 +483,7 @@ class GuestPengajuan extends Component implements HasForms
 
     public function submit()
     {
+         $state = $this->form->getState();
         $rootUnit = \App\Models\UnitKerja::whereNull('parent_id')
             ->where('is_active', true)
             ->first();
@@ -476,7 +497,7 @@ class GuestPengajuan extends Component implements HasForms
             return;
         }
 
-        $state = $this->form->getState();
+        // $state = $this->form->getState();
 
         $isScratch = $state['template_id'] === 'scratch';
 
@@ -659,12 +680,6 @@ class GuestPengajuan extends Component implements HasForms
             ]);
         }
 
-        $targetUnitId = null;
-        if ($isScratch && !empty($state['unit_tujuan'])) {
-            $targetUnitId = (int) $state['unit_tujuan'];
-        } elseif (!$isScratch && isset($template) && $template->entry_point_unit_id) {
-            $targetUnitId = (int) $template->entry_point_unit_id;
-        }
 
 
         // Inisialisasi langkah awal alur persetujuan (Workflow)
