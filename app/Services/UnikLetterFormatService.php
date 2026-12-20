@@ -137,7 +137,9 @@ class UnikLetterFormatService
     public function renderHeader(array $params): string
     {
         $nomor = !empty($params['nomor_surat']) ? e($params['nomor_surat']) : '{{ nomor_surat }}';
-        $lampiran = !empty($params['lampiran']) ? e($params['lampiran']) : '-';
+        $lampiran = (!empty($params['lampiran']) && $params['lampiran'] !== '-')
+            ? e($params['lampiran'])
+            : '{{ lampiran }}';
         $perihal = !empty($params['perihal']) ? e($params['perihal']) : 'Pemberitahuan';
         $tanggal = !empty($params['tanggal_surat'])
             ? Carbon::parse($params['tanggal_surat'])->locale('id')->translatedFormat('d F Y')
@@ -306,8 +308,8 @@ class UnikLetterFormatService
         $isiSurat = !empty($params['isi_surat'])
             ? $params['isi_surat']
             : "<p style=\"text-align: justify; text-indent: 30px; margin-bottom: 12px;\">Dengan hormat,</p>\n" .
-              "<p style=\"text-align: justify; text-indent: 30px; margin-bottom: 12px;\">Sehubungan dengan ... (tuliskan isi/tujuan surat di sini) ...</p>\n" .
-              "<p style=\"text-align: justify; text-indent: 30px; margin-bottom: 12px;\">Demikian surat pemberitahuan ini disampaikan untuk dapat ditindaklanjuti sebagaimana mestinya. Atas perhatian dan kerja samanya, kami sampaikan terima kasih.</p>";
+            "<p style=\"text-align: justify; text-indent: 30px; margin-bottom: 12px;\">Sehubungan dengan ... (tuliskan isi/tujuan surat di sini) ...</p>\n" .
+            "<p style=\"text-align: justify; text-indent: 30px; margin-bottom: 12px;\">Demikian surat pemberitahuan ini disampaikan untuk dapat ditindaklanjuti sebagaimana mestinya. Atas perhatian dan kerja samanya, kami sampaikan terima kasih.</p>";
 
         return $headerHtml . "\n" .
             $kepadaHtml . "\n" .
