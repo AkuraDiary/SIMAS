@@ -183,12 +183,18 @@ class CreateSurat extends CreateRecord
                 $surat->tipe_surat
             );
             if ($format) {
-                app(\App\Services\NomorSuratService::class)->assignNomorSurat($surat, $format, [
+                $format->generateNomorSurat($surat, [
                     'tanggal_surat' => now(),
                     'is_manual' => false,
                     'increment_counter' => true,
                     'user_id' => auth()->id(),
                 ]);
+                // app(\App\Services\NomorSuratService::class)->assignNomorSurat($surat, $format, [
+                //     'tanggal_surat' => now(),
+                //     'is_manual' => false,
+                //     'increment_counter' => true,
+                //     'user_id' => auth()->id(),
+                // ]);
             }
         } elseif (!empty($surat->nomor_surat) && $surat->nomorSuratLogs()->doesntExist()) { // Penanganan jika nomor_surat ditetapkan saat pembuatan
             $formatId = $this->data['format_id_input'] ?? null;

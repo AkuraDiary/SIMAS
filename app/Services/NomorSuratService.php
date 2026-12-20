@@ -316,6 +316,17 @@ class NomorSuratService
                 $nomorUrut = $lockedFormat->nomor_urut_terakhir;
             }
 
+            if ($nomorLengkap === '') {
+                $nomorLengkap = $this->renderTemplate(
+                    $format,
+                    $this->formatNomorUrut($nomorUrut, $format->digit_padding ?? 3),
+                    $tglSurat,
+                    $surat->unitPengirim,
+                    $surat->tipe_surat,
+                    array_merge($surat->content ?? [], $params['custom_tags'] ?? [])
+                );
+            }
+
             // Simpan log penomoran
             NomorSuratLog::create([
                 'surat_id' => $surat->id,
