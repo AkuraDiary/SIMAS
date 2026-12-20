@@ -23,6 +23,19 @@ class UnitKerja extends Model
         'pengaturan_akses',
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (UnitKerja $unit) {
+            if ($unit->isForceDeleting()) {
+                $unit->pegawaiJabatans()->withTrashed()->forceDelete();
+                $unit->jabatans()->withTrashed()->forceDelete();
+            } else {
+                $unit->pegawaiJabatans()->delete();
+                $unit->jabatans()->delete();
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
