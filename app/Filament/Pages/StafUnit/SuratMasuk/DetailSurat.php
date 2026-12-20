@@ -324,16 +324,36 @@ class DetailSurat extends Page implements HasForms
                 }
                 // Tombol Perbaiki surat untuk Peninjau Aktif / Pihak Tengah
                 // HANYA muncul jika surat sedang dalam status REVISI atau pernah dikembalikan ke unit ini
-                $isRevisiOrDikembalikan = $this->surat->status_surat === 'REVISI'
-                    || $this->surat->riwayats->contains(fn($r) => $r->unit_tujuan_id == $unitId && in_array($r->status, ['DIKEMBALIKAN', 'REVISI']));
+                // $isRevisiOrDikembalikan = $this->surat->unit_pengirim_id !== null
+                //     && $this->surat->status_surat === 'REVISI';
+                // $isRevisiOrDikembalikan = $this->surat->status_surat === 'REVISI'
+                //     || $this->surat->riwayats->contains(fn($r) => $r->unit_tujuan_id == $unitId && in_array($r->status, ['DIKEMBALIKAN', 'REVISI']));
 
-                if ($isRevisiOrDikembalikan) {
-                    $primaryActions[] = Action::make('edit_draf_review')
+                $isActiveRevisiTarget = $this->surat->unit_pengirim_id !== null
+                    && $this->surat->status_surat === 'REVISI'
+                    && (
+                        $this->surat->unit_pengirim_id == $unitId
+                        || $this->surat->riwayats->contains(
+                            fn($r) => $r->unit_tujuan_id == $unitId
+                                && $r->status === 'REVISI'
+                                && $r->actioned_at === null
+                        )
+                    );
+
+                if ($isActiveRevisiTarget) {
+                    $primaryActions[] = Action::make('edit')
                         ->label('Perbaiki Surat')
                         ->icon('heroicon-o-pencil')
-                        ->color('secondary')
+                        ->color('primary')
                         ->url(\App\Filament\Resources\Surats\Pages\EditSurat::getUrl(['record' => $this->surat]));
                 }
+                // if ($isRevisiOrDikembalikan) {
+                //     $primaryActions[] = Action::make('edit_draf_review')
+                //         ->label('Perbaiki Surat')
+                //         ->icon('heroicon-o-pencil')
+                //         ->color('secondary')
+                //         ->url(\App\Filament\Resources\Surats\Pages\EditSurat::getUrl(['record' => $this->surat]));
+                // }
 
                 // Tombol Sekunder/Kembalikan: Outlined Danger
                 if (isset($persetujuan['group_kembalikan'])) {
