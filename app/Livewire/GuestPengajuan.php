@@ -842,6 +842,17 @@ class GuestPengajuan extends Component implements HasForms
     {
         return app(\App\Services\SuratExportService::class)->downloadDraftPdf($this->form->getRawState());
     }
+
+    public function downloadBlankTemplate()
+    {
+        $templateId = $this->form->getRawState()['template_id'] ?? null;
+        if (!$templateId || $templateId === 'scratch') {
+            return null;
+        }
+        $template = \App\Models\Template::findOrFail($templateId);
+        $path = app(\App\Services\DocxTemplateService::class)->downloadBlankDocx($template);
+        return response()->download($path, 'Template_Kosong_' . $template->nama_template . '.docx');
+    }
     public function render(): View
     {
         return view('livewire.guest-pengajuan');

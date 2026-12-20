@@ -12,8 +12,8 @@
         $kopPosisi = $template?->kop_posisi ?? 'AWAL_SAJA';
         $footerPosisi = $template?->footer_posisi ?? 'AKHIR_SAJA';
 
-        $topMargin = ($kopUri && $kopPosisi === 'SEMUA_HALAMAN') ? '130px' : '40px';
-        $bottomMargin = ($footerUri && $footerPosisi === 'SEMUA_HALAMAN') ? '90px' : '40px';
+        $topMargin = ($kopUri && $kopPosisi === 'SEMUA_HALAMAN') ? '150px' : '40px';
+        $bottomMargin = ($footerUri && $footerPosisi === 'SEMUA_HALAMAN') ? '95px' : '40px';
     @endphp
     <style>
         @page {
@@ -45,6 +45,7 @@
             position: fixed;
             top: -{{ $topMargin }};
             left: 0;
+            text-align: center;
             right: 0;
             padding-top: 15px;
             z-index: 5;
@@ -58,6 +59,7 @@
             position: fixed;
             bottom: -{{ $bottomMargin }};
             left: 0;
+            text-align: center;
             right: 0;
             padding-bottom: 15px;
             z-index: 5;
@@ -112,13 +114,13 @@
 
     @if($kopUri && $kopPosisi === 'SEMUA_HALAMAN')
     <div class="kop-fixed">
-        <img src="{{ $kopUri }}" style="width: 100%; height: auto; display: block;" alt="Kop Surat">
+        <img src="{{ $kopUri }}" style="max-height: 120px; width: auto; max-width: 100%; margin: 0 auto;" alt="Kop Surat">
     </div>
     @endif
 
     @if($footerUri && $footerPosisi === 'SEMUA_HALAMAN')
     <div class="footer-fixed">
-        <img src="{{ $footerUri }}" style="width: 100%; height: auto; display: block;" alt="Footer Surat">
+        <img src="{{ $footerUri }}" style="max-height: 70px; width: auto; max-width: 100%; margin: 0 auto;" alt="Footer Surat">
     </div>
     @endif
 

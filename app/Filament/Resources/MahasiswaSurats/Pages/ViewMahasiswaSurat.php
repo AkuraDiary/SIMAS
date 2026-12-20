@@ -188,6 +188,37 @@ class ViewMahasiswaSurat extends ViewRecord
         //     ->color('gray')
         //     ->url(fn () => url('/lacak?code=' . ($this->record->tracking_code ?: 'REQ-' . $this->record->id)))
         //     ->openUrlInNewTab();
+        $downloads = [];
+        if ($this->record->template_id && $this->record->template) {
+            $downloads[] = Action::make('download_blank')
+                ->label('Unduh Template Asli (Kosong)')
+                ->icon('heroicon-o-document')
+                ->action(function () {
+                    $path = app(\App\Services\DocxTemplateService::class)->downloadBlankDocx($this->record->template);
+                    return response()->download($path, 'Template_Kosong_' . $this->record->template->nama_template . '.docx');
+                });
+
+            $downloads[] = Action::make('download_filled')
+                ->label('Unduh Draft Surat (.docx)')
+                ->icon('heroicon-o-document-text')
+                ->action(function () {
+                    $path = app(\App\Services\DocxTemplateService::class)->downloadFilledDocx($this->record);
+                    return response()->download($path, 'Draft_Surat_' . $this->record->perihal . '.docx');
+                });
+        }
+
+        $downloads[] = Action::make('export')
+            ->label('Export Surat (.zip)')
+            ->icon('heroicon-o-arrow-down-tray')
+            ->url(route('surat.export', $this->record))
+            ->openUrlInNewTab();
+
+        $actions[] = \Filament\Actions\ActionGroup::make($downloads)
+            ->label('Unduh / Export')
+            ->icon('heroicon-o-arrow-down-tray')
+            ->color('gray')
+            ->button();
+
         return $actions;
     }
 }

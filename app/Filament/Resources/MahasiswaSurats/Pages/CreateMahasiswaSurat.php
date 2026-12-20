@@ -30,6 +30,17 @@ class CreateMahasiswaSurat extends CreateRecord
     {
         return app(\App\Services\SuratExportService::class)->downloadDraftPdf($this->form->getRawState());
     }
+
+    public function downloadBlankTemplate()
+    {
+        $templateId = $this->form->getRawState()['template_id'] ?? null;
+        if (!$templateId || $templateId === 'scratch') {
+            return null;
+        }
+        $template = Template::findOrFail($templateId);
+        $path = app(\App\Services\DocxTemplateService::class)->downloadBlankDocx($template);
+        return response()->download($path, 'Template_Kosong_' . $template->nama_template . '.docx');
+    }
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $user = auth()->user();

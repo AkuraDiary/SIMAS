@@ -180,6 +180,19 @@ $unitTujuanName = $template?->entryPointUnit?->nama_unit ?? 'Sesuai Template';
                 <span wire:loading.remove wire:target="downloadDraft">Download Draft (.pdf)</span>
                 <span wire:loading wire:target="downloadDraft">Menyiapkan Dokumen PDF...</span>
             </button>
+            @if(!$isScratch && $template)
+            <button type="button" wire:click.prevent.preserve-scroll="downloadBlankTemplate" wire:loading.attr="disabled" class="mt-2 text-gray-600 font-semibold text-sm flex items-center gap-2 hover:underline disabled:opacity-50">
+                <svg wire:loading.remove wire:target="downloadBlankTemplate" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+                <svg wire:loading wire:target="downloadBlankTemplate" class="animate-spin w-4 h-4 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span wire:loading.remove wire:target="downloadBlankTemplate">Download Template Kosong (.docx)</span>
+                <span wire:loading wire:target="downloadBlankTemplate">Menyiapkan Template...</span>
+            </button>
+            @endif
         </div>
     </div>
 
