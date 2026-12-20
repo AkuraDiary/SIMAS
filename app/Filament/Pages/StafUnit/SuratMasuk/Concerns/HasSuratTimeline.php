@@ -118,7 +118,7 @@ trait HasSuratTimeline
                 'DIKEMBALIKAN' => 'Dikembalikan ke ' . $targetKembali,
                 'MENUNGGU' => 'Menunggu tindakan oleh ' . ($riwayat->unitTujuan?->nama_unit ?? '-'),
                 'DITOLAK' => 'Ditolak permanen oleh: ' . ($riwayat->unitAsal?->nama_unit ?? '-'),
-                'DIPERBARUI'   => $isPenomoran ? 'Penetapan Nomor Surat' : 'Dokumen Diperbarui oleh Pemohon',
+                'DIPERBARUI'   => $isPenomoran ? 'Penetapan Nomor Surat' : 'Dokumen Diperbarui',
                 'REVISI' =>  $targetKembali . ' Menunggu Revisi',
                 default => $riwayat->status,
             };
