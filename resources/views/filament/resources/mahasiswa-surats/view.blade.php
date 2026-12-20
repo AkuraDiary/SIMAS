@@ -68,7 +68,7 @@
                         <div class="flex items-center gap-2 flex-wrap">
                             <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Surat Balasan Telah Diterbitkan</h4>
                             <span class="inline-flex items-center text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700">
-                                Output
+                                Terbitan
                             </span>
                         </div>
                         <p class="text-xs text-emerald-800 dark:text-emerald-300 mt-1">
