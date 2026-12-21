@@ -117,17 +117,28 @@ class SuratPolicy
                 return true;
             }
             // 2. Pejabat / Pihak yang saat ini memegang giliran review aktif saat mode revisi atau dikembalikan
-            $hasActiveReview = $surat->riwayats()
-                ->where('status', 'MENUNGGU')
-                ->where('unit_tujuan_id', $unitId)
-                ->exists();
-            if ($hasActiveReview) {
-                $isRevisiOrDikembalikan = $surat->status_surat === 'REVISI'
-                    || $surat->riwayats()->where('unit_tujuan_id', $unitId)->whereIn('status', ['DIKEMBALIKAN', 'REVISI'])->exists();
-                if ($isRevisiOrDikembalikan) {
-                    return true;
-                }
+            $hasActiveRevisi = $surat->unit_pengirim_id !== null
+                && $surat->status_surat === 'REVISI'
+                && $surat->riwayats()
+                    ->where('status', 'REVISI')
+                    ->where('unit_tujuan_id', $unitId)
+                    ->whereNull('actioned_at')
+                    ->exists();
+            if ($hasActiveRevisi) {
+                return true;
             }
+            // $hasActiveReview = $surat->riwayats()
+            //     ->where('status', 'MENUNGGU')
+            //     ->where('unit_tujuan_id', $unitId)
+            //     ->exists();
+            // if ($hasActiveReview) {
+            //     $isRevisiOrDikembalikan = $surat->status_surat === 'REVISI'
+            //         || $surat->riwayats()->where('unit_tujuan_id', $unitId)->whereIn('status', ['DIKEMBALIKAN', 'REVISI'])->exists();
+            //     if ($isRevisiOrDikembalikan) {
+            //         return true;
+            //     }
+            // }
+
 
             // 3. Fallback jika masih draft bagi unit pengirim
             if ($surat->status_surat === 'DRAFT') {

@@ -288,13 +288,31 @@ class DetailSurat extends Page implements HasForms
         }
 
         // 3. Tombol Perbaiki (jika status REVISI dan unit pengirim pembuat)
-        if ($this->surat->status_surat === 'REVISI' && $this->surat->unit_pengirim_id == $unitId) {
-            $primaryActions[] = Action::make('edit')
-                ->label('Perbaiki Surat')
-                ->icon('heroicon-o-pencil')
-                ->color('primary')
-                ->url(\App\Filament\Resources\Surats\Pages\EditSurat::getUrl(['record' => $this->surat]));
-        }
+          $isActiveRevisiTarget = $this->surat->unit_pengirim_id !== null
+                    && $this->surat->status_surat === 'REVISI'
+                    && (
+                        $this->surat->unit_pengirim_id == $unitId
+                        || $this->surat->riwayats->contains(
+                            fn($r) => $r->unit_tujuan_id == $unitId
+                                && $r->status === 'REVISI'
+                                && $r->actioned_at === null
+                        )
+                    );
+
+                if ($isActiveRevisiTarget) {
+                    $primaryActions[] = Action::make('edit')
+                        ->label('Perbaiki Surat')
+                        ->icon('heroicon-o-pencil')
+                        ->color('primary')
+                        ->url(\App\Filament\Resources\Surats\Pages\EditSurat::getUrl(['record' => $this->surat]));
+                }
+        // if ($this->surat->status_surat === 'REVISI' && $this->surat->unit_pengirim_id == $unitId) {
+        //     $primaryActions[] = Action::make('edit')
+        //         ->label('Perbaiki Surat')
+        //         ->icon('heroicon-o-pencil')
+        //         ->color('primary')
+        //         ->url(\App\Filament\Resources\Surats\Pages\EditSurat::getUrl(['record' => $this->surat]));
+        // }
 
         // 4. Export Surat (.zip)
         $secondaryActions[] = Action::make('export')
@@ -329,24 +347,24 @@ class DetailSurat extends Page implements HasForms
                 // $isRevisiOrDikembalikan = $this->surat->status_surat === 'REVISI'
                 //     || $this->surat->riwayats->contains(fn($r) => $r->unit_tujuan_id == $unitId && in_array($r->status, ['DIKEMBALIKAN', 'REVISI']));
 
-                $isActiveRevisiTarget = $this->surat->unit_pengirim_id !== null
-                    && $this->surat->status_surat === 'REVISI'
-                    && (
-                        $this->surat->unit_pengirim_id == $unitId
-                        || $this->surat->riwayats->contains(
-                            fn($r) => $r->unit_tujuan_id == $unitId
-                                && $r->status === 'REVISI'
-                                && $r->actioned_at === null
-                        )
-                    );
+                // $isActiveRevisiTarget = $this->surat->unit_pengirim_id !== null
+                //     && $this->surat->status_surat === 'REVISI'
+                //     && (
+                //         $this->surat->unit_pengirim_id == $unitId
+                //         || $this->surat->riwayats->contains(
+                //             fn($r) => $r->unit_tujuan_id == $unitId
+                //                 && $r->status === 'REVISI'
+                //                 && $r->actioned_at === null
+                //         )
+                //     );
 
-                if ($isActiveRevisiTarget) {
-                    $primaryActions[] = Action::make('edit')
-                        ->label('Perbaiki Surat')
-                        ->icon('heroicon-o-pencil')
-                        ->color('primary')
-                        ->url(\App\Filament\Resources\Surats\Pages\EditSurat::getUrl(['record' => $this->surat]));
-                }
+                // if ($isActiveRevisiTarget) {
+                //     $primaryActions[] = Action::make('edit')
+                //         ->label('Perbaiki Surat')
+                //         ->icon('heroicon-o-pencil')
+                //         ->color('primary')
+                //         ->url(\App\Filament\Resources\Surats\Pages\EditSurat::getUrl(['record' => $this->surat]));
+                // }
                 // if ($isRevisiOrDikembalikan) {
                 //     $primaryActions[] = Action::make('edit_draf_review')
                 //         ->label('Perbaiki Surat')
